@@ -30,6 +30,12 @@ subprojects {
 
     tasks.withType<Test> {
         useJUnitPlatform()
+        // Requerido en Java 21+ para que ByteBuddy (Mockito) pueda instrumentar clases
+        jvmArgs(
+            "-XX:+EnableDynamicAgentLoading",
+            "--add-opens", "java.base/java.lang=ALL-UNNAMED",
+            "--add-opens", "java.base/java.util=ALL-UNNAMED"
+        )
     }
 }
 

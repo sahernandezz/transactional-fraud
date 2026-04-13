@@ -1,15 +1,15 @@
-# PayFlow — Real-Time Fraud Detection System
+# PayFlow — Sistema de Detección de Fraude en Tiempo Real
 
-A distributed payment processing system that detects fraudulent transactions in real time using **Apache Kafka**, **Spring Boot** microservices, and an **Angular** live dashboard.
+Sistema distribuido de procesamiento de pagos que detecta transacciones fraudulentas en tiempo real usando **Apache Kafka**, microservicios **Spring Boot** y un dashboard **Angular** con actualizaciones en vivo.
 
 ---
 
-## Architecture
+## Arquitectura
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                    Angular Dashboard                      │
-│              (live feed + fraud alerts)                   │
+│                   Dashboard Angular                       │
+│           (feed en vivo + alertas de fraude)              │
 └──────────────────────┬──────────────────────────────────┘
                        │ REST / WebSocket (STOMP)
                        ▼
@@ -21,18 +21,18 @@ A distributed payment processing system that detects fraudulent transactions in 
                       ▼
         ┌─────────────────────────────────┐
         │          Apache Kafka            │
-        │  • transactions                  │
-        │  • fraud-alerts                  │
-        │  • notifications                  │
+        │  • transactions  (4 particiones) │
+        │  • fraud-alerts  (2 particiones) │
+        │  • notifications (2 particiones) │
         └────┬──────────────┬─────────────┘
              │              │
              ▼              ▼
    ┌──────────────┐  ┌──────────────────┐
    │  Transaction  │  │  Fraud Detector  │
    │   Service     │  │    Service       │
-   │  (Consumer)   │  │  (Scoring rules) │
+   │  (Consumer)   │  │  (Reglas scoring)│
    └──────┬───────┘  └────────┬─────────┘
-          │                   │ fraud-alerts topic
+          │                   │ topic fraud-alerts
           ▼                   ▼
    ┌──────────────┐  ┌──────────────────┐
    │  PostgreSQL  │  │   Notification   │
@@ -42,35 +42,35 @@ A distributed payment processing system that detects fraudulent transactions in 
 
 ---
 
-## Tech Stack
+## Stack Tecnológico
 
-| Layer | Technology |
+| Capa | Tecnología |
 |---|---|
 | Frontend | Angular 21 |
 | API | Spring Boot 3 (Java 21) |
-| Messaging | Apache Kafka (KRaft mode) |
-| Database | PostgreSQL 16 |
-| Real-time | Spring WebSocket (STOMP) |
-| Containers | Docker Compose |
+| Mensajería | Apache Kafka (modo KRaft) |
+| Base de datos | PostgreSQL 16 |
+| Tiempo real | Spring WebSocket (STOMP) |
+| Contenedores | Docker Compose |
 
 ---
 
-## Getting Started
+## Cómo ejecutar
 
-### Prerequisites
+### Requisitos previos
 
-- [Docker](https://www.docker.com/) and Docker Compose
-- That's it — no local JDK or Node.js required
+- [Docker](https://www.docker.com/) y Docker Compose
+- Nada más — no se necesita JDK ni Node.js instalado localmente
 
-### Run
+### Levantar el sistema
 
 ```bash
 docker compose up --build
 ```
 
-All services start automatically with health checks ensuring correct startup order.
+Todos los servicios inician automáticamente en el orden correcto gracias a los health checks.
 
-| Service | URL |
+| Servicio | URL |
 |---|---|
 | **Dashboard** | http://localhost:4200 |
 | **API Gateway** | http://localhost:8080 |
@@ -81,21 +81,21 @@ All services start automatically with health checks ensuring correct startup ord
 
 ---
 
-## Services
+## Servicios
 
 ### API Gateway `:8080`
-Entry point for all client requests. Receives transactions, publishes them to the `transactions` Kafka topic and persists them to PostgreSQL.
+Punto de entrada para todas las solicitudes del cliente. Recibe transacciones, las publica en el topic `transactions` de Kafka y las persiste en PostgreSQL.
 
 **Endpoints**
 
-| Method | Path | Description |
+| Método | Ruta | Descripción |
 |---|---|---|
-| `POST` | `/api/transactions` | Submit a new transaction |
-| `GET` | `/api/transactions` | Get last 50 transactions |
-| `GET` | `/api/transactions/{id}` | Get transaction by ID |
-| `GET` | `/api/fraud-alerts` | Get recent fraud alerts |
+| `POST` | `/api/transactions` | Enviar una nueva transacción |
+| `GET` | `/api/transactions` | Obtener las últimas 50 transacciones |
+| `GET` | `/api/transactions/{id}` | Obtener una transacción por ID |
+| `GET` | `/api/fraud-alerts` | Obtener las alertas de fraude recientes |
 
-**Request body**
+**Cuerpo del request**
 ```json
 {
   "userId": "user-001",
@@ -110,7 +110,7 @@ Entry point for all client requests. Receives transactions, publishes them to th
 }
 ```
 
-**Response**
+**Respuesta**
 ```json
 {
   "transactionId": "uuid",
@@ -122,25 +122,25 @@ Entry point for all client requests. Receives transactions, publishes them to th
 ---
 
 ### Transaction Service `:8081`
-Consumes from the `transactions` topic and persists transaction records to PostgreSQL.
+Consume del topic `transactions` y persiste los registros en PostgreSQL.
 
 ---
 
 ### Fraud Detector `:8082`
-Consumes from the `transactions` topic, runs scoring rules, and publishes alerts to the `fraud-alerts` topic when suspicious activity is detected.
+Consume del topic `transactions`, aplica reglas de scoring y publica alertas en el topic `fraud-alerts` cuando detecta actividad sospechosa.
 
-**Scoring Rules**
+**Reglas de scoring**
 
-| Rule | Condition | Score |
+| Regla | Condición | Puntos |
 |---|---|---|
-| **Velocity** | > 5 transactions per minute per user | +35 |
-| **High Amount** | Transaction > $1,000 | +30 |
-| **Geo Anomaly** | Country change in < 1 hour | +40 |
-| **Suspicious Category** | `gambling`, `crypto`, `adult`, `money_transfer` | +20 |
+| **Velocidad** | Más de 5 transacciones por minuto por usuario | +35 |
+| **Monto alto** | Transacción mayor a $1,000 | +30 |
+| **Anomalía geográfica** | Cambio de país en menos de 1 hora | +40 |
+| **Categoría sospechosa** | `gambling`, `crypto`, `adult`, `money_transfer` | +20 |
 
-**Risk Levels**
+**Niveles de riesgo**
 
-| Score | Level |
+| Puntaje | Nivel |
 |---|---|
 | 0–29 | 🟢 LOW |
 | 30–49 | 🟡 MEDIUM |
@@ -150,60 +150,91 @@ Consumes from the `transactions` topic, runs scoring rules, and publishes alerts
 ---
 
 ### Notification Service `:8083`
-Consumes from the `fraud-alerts` topic and pushes alerts to connected WebSocket clients in real time.
+Consume del topic `fraud-alerts` y envía las alertas a los clientes WebSocket conectados en tiempo real.
 
-**WebSocket endpoint:** `ws://localhost:8083/ws`  
-**STOMP topic:** `/topic/alerts`
+**Endpoint WebSocket:** `ws://localhost:8083/ws`  
+**Topic STOMP:** `/topic/alerts`
 
 ---
 
-## Load Test
+## Prueba de carga
 
-A bash script is included to simulate realistic transaction traffic and trigger fraud rules:
+Se incluye un script bash para simular tráfico realista y disparar las reglas de fraude:
 
 ```bash
-# Default: 100 transactions, 100ms apart
+# Por defecto: 100 transacciones, 100ms de intervalo
 ./scripts/load-test.sh
 
-# Custom: 200 transactions, 50ms apart
+# Personalizado: 200 transacciones, 50ms de intervalo
 ./scripts/load-test.sh 200 50
 ```
 
-The script generates a mix of:
-- **80%** normal transactions ($5–$500)
-- **15%** high-value transactions ($1,000–$5,000)
-- **5%** suspicious transactions ($5,000–$20,000)
+El script genera una mezcla de:
+- **80%** transacciones normales ($5–$500)
+- **15%** transacciones de monto alto ($1,000–$5,000)
+- **5%** transacciones sospechosas ($5,000–$20,000)
 
-Across multiple users, countries, and merchant categories designed to trigger the fraud scoring rules.
+Con múltiples usuarios, países y categorías diseñadas para activar las reglas de scoring.
 
 ---
 
-## Project Structure
+## Tests unitarios
+
+Los tests están organizados por módulo y cubren la lógica de negocio principal:
+
+```bash
+# Ejecutar todos los tests
+cd backend && ./gradlew test
+
+# Ejecutar solo los tests del fraud-detector
+./gradlew :fraud-detector:test
+
+# Ejecutar solo los tests del api-gateway
+./gradlew :api-gateway:test
+```
+
+| Módulo | Clase de test | Qué verifica |
+|---|---|---|
+| `fraud-detector` | `FraudScoringServiceTest` | Las 4 reglas de detección, niveles de riesgo, aislamiento por usuario |
+| `fraud-detector` | `FraudConsumerTest` | No alerta en LOW, persiste y publica en MEDIUM/HIGH/CRITICAL |
+| `api-gateway` | `TransactionControllerTest` | Endpoints REST: 202, 200, 404 |
+| `api-gateway` | `TransactionProducerServiceTest` | Topic correcto, userId como clave de partición |
+
+---
+
+## Estructura del proyecto
 
 ```
 transactional-fraud/
 ├── backend/
-│   ├── api-gateway/          # REST entry point + Kafka producer
+│   ├── api-gateway/          # Punto de entrada REST + Kafka producer
 │   ├── transaction-service/  # Kafka consumer → PostgreSQL
-│   ├── fraud-detector/       # Fraud scoring + alert producer
-│   ├── notification-service/ # WebSocket push notifications
-│   └── common/               # Shared entities, events, repositories
-├── frontend/                 # Angular dashboard
+│   ├── fraud-detector/       # Scoring de fraude + productor de alertas
+│   ├── notification-service/ # Notificaciones en tiempo real (WebSocket)
+│   └── common/               # Entidades, eventos y repositorios compartidos
+├── frontend/                 # Dashboard Angular
 ├── infra/
-│   └── postgres/init.sql     # DB schema
+│   └── postgres/init.sql     # Esquema de base de datos
 ├── scripts/
-│   └── load-test.sh          # Traffic generator
-└── docker-compose.yml
+│   └── load-test.sh          # Generador de tráfico simulado
+├── docker-compose.yml
+└── LICENSE
 ```
 
 ---
 
-## Kafka Topics
+## Topics de Kafka
 
-| Topic | Partitions | Producers | Consumers |
+| Topic | Particiones | Productor | Consumidores |
 |---|---|---|---|
 | `transactions` | 4 | API Gateway | Transaction Service, Fraud Detector |
 | `fraud-alerts` | 2 | Fraud Detector | Notification Service |
 | `notifications` | 2 | Notification Service | — |
 
-You can inspect topics, consumer group lag and message throughput in real time at **Kafka UI** → http://localhost:9090.
+Podés inspeccionar los topics, el lag de consumer groups y el throughput en tiempo real en **Kafka UI** → http://localhost:9090.
+
+---
+
+## Licencia
+
+Este proyecto está bajo la licencia [MIT](LICENSE). Podés usar, modificar y distribuir el código libremente, **siempre que se cite la fuente original** (ver `LICENSE` para los detalles de atribución).
