@@ -20,23 +20,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-───────────────────────────────────────────────────────────────────────────────
-ATRIBUCIÓN / ATTRIBUTION
-
-Si usas este proyecto como base, referencia o inspiración en trabajos
-académicos, técnicos o comerciales, se requiere citar la fuente original:
-
-  PayFlow — Sistema de detección de fraude en tiempo real
-  Autor: Sergio
-  Repositorio: https://github.com/sergio/transactional-fraud
-  Año: 2026
-
-If you use this project as a base, reference, or inspiration in academic,
-technical, or commercial work, you are required to cite the original source:
-
-  PayFlow — Real-Time Fraud Detection System
-  Author: Sergio
-  Repository: https://github.com/sergio/transactional-fraud
-  Year: 2026
-───────────────────────────────────────────────────────────────────────────────
-
