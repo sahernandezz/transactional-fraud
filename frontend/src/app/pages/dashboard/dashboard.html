@@ -1,0 +1,96 @@
+<div class="dashboard">
+  <!-- ── Header ──────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header__brand">
+      <h1>💳 PayFlow</h1>
+      <span class="header__subtitle">Real-Time Fraud Detection</span>
+    </div>
+    <div class="header__status">
+      <span class="status-dot" [class.status-dot--connected]="ws.connected()"></span>
+      {{ ws.connected() ? 'Connected' : 'Disconnected' }}
+    </div>
+  </header>
+
+  <!-- ── Stats Cards ─────────────────────────────────────── -->
+  <section class="stats">
+    <div class="stat-card">
+      <div class="stat-card__value">{{ ws.totalTransactions() }}</div>
+      <div class="stat-card__label">Transactions</div>
+    </div>
+    <div class="stat-card stat-card--warning">
+      <div class="stat-card__value">{{ ws.totalAlerts() }}</div>
+      <div class="stat-card__label">Fraud Alerts</div>
+    </div>
+    <div class="stat-card stat-card--danger">
+      <div class="stat-card__value">{{ ws.criticalAlerts() }}</div>
+      <div class="stat-card__label">Critical</div>
+    </div>
+    <div class="stat-card stat-card--info">
+      <div class="stat-card__value">{{ ws.txPerSecond() }}</div>
+      <div class="stat-card__label">TX / sec</div>
+    </div>
+  </section>
+
+  <!-- ── Main Content ────────────────────────────────────── -->
+  <div class="panels">
+    <!-- Live Transactions Feed -->
+    <section class="panel">
+      <h2 class="panel__title">📡 Live Transactions</h2>
+      <div class="feed">
+        @for (tx of ws.transactions(); track tx.transactionId) {
+          <div class="feed-item" [class.feed-item--new]="$first">
+            <div class="feed-item__header">
+              <span class="feed-item__user">{{ tx.userId }}</span>
+              <span class="feed-item__amount">{{ tx.amount | currency: tx.currency }}</span>
+            </div>
+            <div class="feed-item__details">
+              <span>🏪 {{ tx.merchantName }}</span>
+              <span>🌍 {{ tx.country }}</span>
+              <span>💳 •••• {{ tx.cardLast4 }}</span>
+            </div>
+            <div class="feed-item__meta">
+              <span class="feed-item__category">{{ tx.merchantCategory }}</span>
+              <span class="feed-item__time">{{ tx.timestamp | date: 'HH:mm:ss' }}</span>
+            </div>
+          </div>
+        } @empty {
+          <div class="feed-empty">
+            Waiting for transactions...
+            <br><small>Run <code>./scripts/load-test.sh</code> to generate traffic</small>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Fraud Alerts Panel -->
+    <section class="panel panel--alerts">
+      <h2 class="panel__title">🚨 Fraud Alerts</h2>
+      <div class="feed">
+        @for (alert of ws.fraudAlerts(); track alert.alertId) {
+          <div class="alert-item" [class]="'alert-item--' + alert.riskLevel.toLowerCase()">
+            <div class="alert-item__header">
+              <span class="alert-item__badge">{{ alert.riskLevel }}</span>
+              <span class="alert-item__score">Score: {{ alert.riskScore }}</span>
+            </div>
+            <div class="alert-item__details">
+              <span>👤 {{ alert.userId }}</span>
+              <span>💰 {{ alert.transactionAmount | currency }}</span>
+              <span>🌍 {{ alert.country }}</span>
+            </div>
+            <div class="alert-item__rules">
+              @for (rule of alert.triggeredRules; track rule) {
+                <span class="rule-tag">{{ rule }}</span>
+              }
+            </div>
+            <div class="alert-item__time">{{ alert.detectedAt | date: 'HH:mm:ss' }}</div>
+          </div>
+        } @empty {
+          <div class="feed-empty">
+            No fraud alerts detected yet
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+</div>
+
