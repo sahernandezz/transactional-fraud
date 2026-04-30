@@ -234,9 +234,3 @@ transactional-fraud/
 | `notifications` | 2 | Notification Service | — |
 
 Podés inspeccionar los topics, el lag de consumer groups y el throughput en tiempo real en **Kafka UI** → http://localhost:9090.
-
----
-
-## Licencia
-
-Este proyecto está bajo la licencia [MIT](LICENSE). Podés usar, modificar y distribuir el código libremente, **siempre que se cite la fuente original** (ver `LICENSE` para los detalles de atribución).
