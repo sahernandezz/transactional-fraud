@@ -1,5 +1,7 @@
 # PayFlow — Sistema de Detección de Fraude en Tiempo Real
 
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](./LICENSE)
+
 Sistema distribuido de procesamiento de pagos que detecta transacciones fraudulentas en tiempo real usando **Apache Kafka**, microservicios **Spring Boot** y un dashboard **Angular** con actualizaciones en vivo.
 
 ---
